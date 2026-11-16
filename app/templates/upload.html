@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Upload document</h1>
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('documents.upload') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="file">File</label>
+        <input class="form-control" id="file" name="file" type="file" required aria-describedby="file-help">
+        <div class="form-text" id="file-help">
+          Up to 10 MB. The file is encrypted with its own AES-256-GCM key before it is written to disk,
+          and signed with your Ed25519 key. The file name is encrypted too.
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Encrypt and upload</button>
+      <a class="btn btn-link" href="{{ url_for('documents.dashboard') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

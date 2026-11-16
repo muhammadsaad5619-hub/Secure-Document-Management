@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Account</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Change password</h2>
+        <p class="small text-body-secondary">
+          Your private keys are re-encrypted under the new password. Your documents do not change.
+          Other sessions are signed out.
+        </p>
+        <form method="post" action="{{ url_for('auth.change_password') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="current_password">Current password</label>
+            <input class="form-control" id="current_password" name="current_password" type="password"
+                   required autocomplete="current-password" maxlength="128">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="new_password">New password</label>
+            <input class="form-control" id="new_password" name="new_password" type="password" required
+                   autocomplete="new-password" minlength="10" maxlength="128">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="confirm">Repeat new password</label>
+            <input class="form-control" id="confirm" name="confirm" type="password" required
+                   autocomplete="new-password" minlength="10" maxlength="128">
+          </div>
+          <button type="submit" class="btn btn-primary">Change password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">
+          Two-factor authentication
+          {% if current_user.totp_enabled %}
+            <span class="badge text-bg-success">On</span>
+          {% else %}
+            <span class="badge text-bg-secondary">Off</span>
+          {% endif %}
+        </h2>
+
+        {% if current_user.totp_enabled %}
+          <p>A 6-digit code from your authenticator app is required at every sign-in.</p>
+          <form method="post" action="{{ url_for('auth.totp_disable') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-control" id="password" name="password" type="password" required
+                     autocomplete="current-password" maxlength="128">
+            </div>
+            <button type="submit" class="btn btn-outline-danger">Turn off two-factor</button>
+          </form>
+
+        {% elif qr_data_uri %}
+          <p>1. Scan this QR code with an authenticator app (Google Authenticator, Aegis, Authy).</p>
+          <img class="qr-code border rounded" src="{{ qr_data_uri }}" alt="QR code for the authenticator app">
+          <p class="mt-2 mb-1 small">Or type this secret into the app:</p>
+          <p class="hash">{{ totp_secret }}</p>
+          <p>2. Enter the 6-digit code the app shows.</p>
+          <form method="post" action="{{ url_for('auth.totp_enable') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label class="form-label" for="code">Code</label>
+              <input class="form-control" id="code" name="code" required inputmode="numeric"
+                     autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7">
+            </div>
+            <button type="submit" class="btn btn-primary">Turn on two-factor</button>
+          </form>
+
+        {% else %}
+          <p>Add a second step at sign-in: a 6-digit code from an authenticator app on your phone.</p>
+          <form method="post" action="{{ url_for('auth.totp_setup') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary">Set up two-factor</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

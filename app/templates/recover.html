@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Recover account{% endblock %}
+{% block content %}
+<div class="card auth-card mx-auto">
+  <div class="card-body">
+    <h1 class="h3 mb-3">Recover your account</h1>
+    <p>Use the recovery key you saved when you registered to set a new password.</p>
+    <form method="post" action="{{ url_for('auth.recover') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" id="username" name="username" required autofocus
+               autocomplete="username" maxlength="32">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="recovery_key">Recovery key</label>
+        <input class="form-control hash" id="recovery_key" name="recovery_key" required
+               autocomplete="off" maxlength="60">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="new_password">New password</label>
+        <input class="form-control" id="new_password" name="new_password" type="password" required
+               autocomplete="new-password" minlength="10" maxlength="128">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="confirm">Repeat new password</label>
+        <input class="form-control" id="confirm" name="confirm" type="password" required
+               autocomplete="new-password" minlength="10" maxlength="128">
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Reset password</button>
+    </form>
+    <p class="mt-3 mb-0 small"><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+  </div>
+</div>
+{% endblock %}

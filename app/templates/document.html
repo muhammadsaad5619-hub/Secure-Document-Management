@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}{{ filename }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0 text-break">
+    {{ filename }}
+    {% if integrity.ok %}
+      <span class="badge text-bg-success">Integrity verified</span>
+    {% else %}
+      <span class="badge text-bg-danger">TAMPERED</span>
+    {% endif %}
+  </h1>
+  {% if integrity.ok %}
+    <a class="btn btn-primary" href="{{ url_for('documents.download', doc_id=doc.id) }}">Download</a>
+  {% endif %}
+</div>
+
+{% if integrity.ok %}
+  <div class="alert alert-success" role="status">
+    <strong>Integrity verified.</strong>
+    The AES-GCM tag, the SHA-256 hash and the Ed25519 signature of {{ doc.signer.username }} are all valid.
+  </div>
+{% else %}
+  <div class="alert alert-danger" role="alert">
+    <strong>TAMPERED.</strong> {{ integrity.reason }}.
+    The content is not shown and cannot be downloaded. This event was written to the audit log.
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Details</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">{{ doc.owner.username }}</dd>
+          <dt class="col-sm-4">Your role</dt>
+          <dd class="col-sm-8">
+            <span class="badge text-bg-secondary">{{ acl.role }}</span>
+            {% if acl.expires_at %}<span class="small text-body-secondary">until {{ acl.expires_at|datetime }}</span>{% endif %}
+          </dd>
+          <dt class="col-sm-4">Size</dt><dd class="col-sm-8">{{ doc.size|filesize }}</dd>
+          <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ doc.mime }}</dd>
+          <dt class="col-sm-4">Uploaded</dt><dd class="col-sm-8">{{ doc.created_at|datetime }}</dd>
+          <dt class="col-sm-4">Last changed</dt><dd class="col-sm-8">{{ doc.updated_at|datetime }}</dd>
+          <dt class="col-sm-4">Signed by</dt><dd class="col-sm-8">{{ doc.signer.username }}</dd>
+          <dt class="col-sm-4">SHA-256</dt><dd class="col-sm-8 hash mb-0">{{ doc.sha256 }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if preview is not none %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Preview</h2>
+        <pre class="preview border rounded bg-body p-3 mb-0">{{ preview }}</pre>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if can(acl.role, 'edit') %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Upload a new version</h2>
+        <form method="post" action="{{ url_for('documents.edit', doc_id=doc.id) }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="file">File</label>
+            <input class="form-control" id="file" name="file" type="file" required aria-describedby="edit-help">
+            <div class="form-text" id="edit-help">Replaces the content. The new version is signed with your key.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">Replace content</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if can(acl.role, 'delete') %}
+    <div class="card border-danger">
+      <div class="card-body">
+        <h2 class="h5">Delete document</h2>
+        <form method="post" action="{{ url_for('documents.delete', doc_id=doc.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="confirm-delete" required>
+            <label class="form-check-label" for="confirm-delete">
+              Delete the encrypted file, every key and every permission. This cannot be undone.
+            </label>
+          </div>
+          <button type="submit" class="btn btn-outline-danger">Delete document</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if can(acl.role, 'share') %}
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Share</h2>
+        <form method="post" action="{{ url_for('sharing.share', doc_id=doc.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="share-username">Username</label>
+            <input class="form-control" id="share-username" name="username" required maxlength="32" autocomplete="off">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="share-role">Role</label>
+              <select class="form-select" id="share-role" name="role">
+                <option value="viewer">Viewer (read)</option>
+                <option value="editor">Editor (read, edit)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="share-expiry">Access ends</label>
+              <select class="form-select" id="share-expiry" name="expiry">
+                <option value="never">Never</option>
+                <option value="1h">In 1 hour</option>
+                <option value="1d">In 1 day</option>
+                <option value="7d">In 7 days</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Share</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">People with access</h2>
+        {% if shares %}
+        <ul class="list-group list-group-flush">
+          {% for share in shares %}
+          <li class="list-group-item px-0">
+            <div class="mb-2">
+              <strong>{{ share.user.username }}</strong>
+              <span class="badge text-bg-secondary">{{ share.role }}</span>
+              <span class="small text-body-secondary">
+                {% if share.expires_at %}until {{ share.expires_at|datetime }}{% else %}no end date{% endif %}
+              </span>
+            </div>
+            <form method="post" action="{{ url_for('sharing.revoke', doc_id=doc.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="user_id" value="{{ share.user_id }}">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="hard" value="1" id="hard-{{ share.user_id }}">
+                <label class="form-check-label small" for="hard-{{ share.user_id }}">
+                  Hard revoke: also re-encrypt the document with a new key
+                </label>
+              </div>
+              <button type="submit" class="btn btn-outline-danger btn-sm">Revoke access</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-body-secondary mb-0">Only you can open this document.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Share link</h2>
+        <p class="small text-body-secondary">
+          Valid for 15 minutes. Whoever opens it must still sign in and must already have access.
+        </p>
+        {% if share_link %}
+        <label class="form-label" for="share-link">Link</label>
+        <input class="form-control hash mb-3" id="share-link" value="{{ share_link }}" readonly>
+        {% endif %}
+        <form method="post" action="{{ url_for('sharing.create_link', doc_id=doc.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-primary">Create link</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Rotate key</h2>
+        <p class="small text-body-secondary">
+          Re-encrypts the document with a new key for everyone who still has access.
+          Use it if a key or an account may have been exposed.
+        </p>
+        <form method="post" action="{{ url_for('sharing.rotate', doc_id=doc.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-primary">Rotate key</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

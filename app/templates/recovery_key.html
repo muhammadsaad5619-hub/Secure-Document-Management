@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Recovery key{% endblock %}
+{% block content %}
+<div class="card auth-card mx-auto">
+  <div class="card-body">
+    <h1 class="h3 mb-3">{{ heading }}</h1>
+    <div class="alert alert-warning" role="alert">
+      <strong>Save this recovery key now.</strong> It is shown only once and is not stored on the server.
+    </div>
+    <p class="mb-1">Recovery key for <strong>{{ username }}</strong></p>
+    <p class="recovery-key border rounded bg-body p-3">{{ recovery_key }}</p>
+    <p>
+      If you forget your password, this key is the only way to get your documents back.
+      Without the password or this key, nobody can decrypt them, including the administrator.
+    </p>
+    <a class="btn btn-primary w-100" href="{{ url_for('auth.login') }}">I saved it. Sign in</a>
+  </div>
+</div>
+{% endblock %}

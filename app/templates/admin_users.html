@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Users</h1>
+
+<div class="alert alert-info" role="note">
+  Administrators manage accounts and read the audit log. They cannot open, download or decrypt
+  other users' documents: there is no key for them to use.
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Suspicious activity</h2>
+    {% if suspicious %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Who</th>
+            <th scope="col">What</th>
+            <th scope="col">Count in 10 minutes</th>
+            <th scope="col">Last seen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for finding in suspicious %}
+          <tr class="table-warning">
+            <td>{{ finding.actor }}</td>
+            <td><span class="badge text-bg-warning">{{ finding.action }}</span></td>
+            <td>{{ finding.count }}</td>
+            <td>{{ finding.last_time|datetime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-body-secondary mt-2 mb-0">
+      Rule: 5 or more failed sign-ins, or 3 or more denied requests, by the same user or IP address within 10 minutes.
+    </p>
+    {% else %}
+    <p class="text-body-secondary mb-0">No bursts of failed sign-ins or denied requests.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Accounts</h2>
+    <p class="small text-body-secondary">Active sessions holding keys in memory: {{ active_sessions }}</p>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Username</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">2FA</th>
+            <th scope="col">Documents owned</th>
+            <th scope="col">Created</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td><span class="badge text-bg-secondary">{{ user.role }}</span></td>
+            <td>
+              {% if user.disabled %}
+                <span class="badge text-bg-danger">Locked by admin</span>
+              {% elif user.is_locked() %}
+                <span class="badge text-bg-warning">Locked out until {{ user.locked_until|datetime }}</span>
+              {% else %}
+                <span class="badge text-bg-success">Active</span>
+              {% endif %}
+            </td>
+            <td>{{ 'On' if user.totp_enabled else 'Off' }}</td>
+            <td>{{ doc_counts.get(user.id, 0) }}</td>
+            <td>{{ user.created_at|datetime }}</td>
+            <td>
+              {% if user.id == current_user.id %}
+                <span class="small text-body-secondary">You</span>
+              {% elif user.is_locked() %}
+                <form method="post" action="{{ url_for('admin.unlock_user', user_id=user.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Unlock</button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ url_for('admin.lock_user', user_id=user.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Lock</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
