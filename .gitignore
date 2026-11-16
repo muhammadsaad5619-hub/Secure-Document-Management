@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+
+# Encrypted blobs are runtime data, never committed
+storage/
+
+# Databases
+*.db
+*.db-journal
+instance/
+
+# Secrets
+.env
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build outputs
+IS_Project_Source.zip
