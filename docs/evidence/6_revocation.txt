@@ -7,10 +7,10 @@ Target : temporary local copy of the app, FAKE seeded data only
 Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 --- BEFORE: bob has access ---------------------------------------------------
-       alice creates a share link: /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg4LTRkNmI...
-       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+       alice creates a share link: /s/eyJkb2MiOiI5OTgzNmU1Yy0zZjJkLTQ2N2U...
+       bob    GET  /documents/99836e5c-3f2d-467e-8009-9fa1173712fc
               -> HTTP 200 OK
-       bob    GET  /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg...
+       bob    GET  /s/eyJkb2MiOiI5OTgzNmU1Yy0zZjJ...
               -> HTTP 302 FOUND
        bob downloads the file while allowed (166 bytes kept by bob)
        bob also saves the document's DEK (possible only for a malicious client)
@@ -18,25 +18,25 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
   [PASS] before revocation bob can open the page and the link
 
 --- REVOCATION: alice revokes bob with 'hard revoke' -------------------------
-       alice  POST /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab/revoke
+       alice  POST /documents/99836e5c-3f2d-467e-8009-9fa1173712fc/revoke
               -> HTTP 302 FOUND
         id  user   action             result  document   details
-        17  alice  REVOKE             OK      3a6052e1.. user#2; hard revoke (DEK rotated, 1 keys re-wrapped)
+        17  alice  REVOKE             OK      99836e5c.. user#2; hard revoke (DEK rotated, 1 keys re-wrapped)
 
 --- ATTACK: bob tries to keep his access -------------------------------------
 
 [STEP] 1. bob refreshes the page in his old, still logged-in session
-       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+       bob    GET  /documents/99836e5c-3f2d-467e-8009-9fa1173712fc
               -> HTTP 404 NOT FOUND
-       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab/download
+       bob    GET  /documents/99836e5c-3f2d-467e-8009-9fa1173712fc/download
               -> HTTP 404 NOT FOUND
 
 [STEP] 2. bob opens the old share link
-       bob    GET  /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg...
+       bob    GET  /s/eyJkb2MiOiI5OTgzNmU1Yy0zZjJ...
               -> HTTP 404 NOT FOUND
 
 [STEP] 3. bob logs in again from a new browser
-       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+       bob    GET  /documents/99836e5c-3f2d-467e-8009-9fa1173712fc
               -> HTTP 404 NOT FOUND
 
 [STEP] 4. bob uses the DEK he saved to decrypt the file now in storage/
@@ -53,10 +53,10 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 [STEP] audit log rows written by bob's attempts
         id  user   action             result  document   details
-        18  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
-        19  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
-        20  bob    PERMISSION_DENIED  DENIED  3a6052e1.. share link used without access to the document
-        22  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
+        18  bob    PERMISSION_DENIED  DENIED  99836e5c.. action=read; no access to document
+        19  bob    PERMISSION_DENIED  DENIED  99836e5c.. action=read; no access to document
+        20  bob    PERMISSION_DENIED  DENIED  99836e5c.. share link used without access to the document
+        22  bob    PERMISSION_DENIED  DENIED  99836e5c.. action=read; no access to document
 
 --- Limitation (stated in the report) ----------------------------------------
   Revocation only works forwards. The copy bob downloaded while he had access

@@ -7,23 +7,23 @@ Target : temporary local copy of the app, FAKE seeded data only
 Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 --- BEFORE: untouched file ---------------------------------------------------
-       file   : storage/7c57565a-f1c7-4490-9cf4-228573184027.bin (202 bytes)
-       sha256 : 0737c9625243037b18089b5054391e40f0cdf82f71103bf28857a824ae3b8325
-       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+       file   : storage/bbadf45d-26bf-43be-864e-a0698b892ce7.bin (202 bytes)
+       sha256 : dc373621c42b51c52fae7c492f5363fc8b4cb3155f6dc6ecfad22e95786e3852
+       alice  GET  /documents/8949d47b-6563-4098-8120-8b1c92848eeb/download
               -> HTTP 200 OK
   [PASS] page shows 'Integrity verified'
   [PASS] download succeeds (HTTP 200)
 
 --- ATTACK: flip ONE bit in the middle of the encrypted file -----------------
-       byte 101: 0xad -> 0xac
-       sha256 : 264c45cc5db0fd9c3744caefd1592e5942278dc7882917b6d5790cd2129be981
+       byte 101: 0x95 -> 0x94
+       sha256 : fd950aaa973a0647a3e6a1b47bb70e2e670e1064176be90a3fb54375ca9501fd
 
 [STEP] alice opens the document page
-       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281
+       alice  GET  /documents/8949d47b-6563-4098-8120-8b1c92848eeb
               -> HTTP 200 OK
 
 [STEP] alice tries to download it
-       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+       alice  GET  /documents/8949d47b-6563-4098-8120-8b1c92848eeb/download
               -> HTTP 409 CONFLICT
 
 --- AFTER: expected vs actual ------------------------------------------------
@@ -33,12 +33,12 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 [STEP] audit log rows written
         id  user   action             result  document   details
-        12  alice  INTEGRITY_FAIL     FAIL    e0b9cf64.. AES-GCM authentication failed (file modified on disk)
-        13  alice  INTEGRITY_FAIL     FAIL    e0b9cf64.. AES-GCM authentication failed (file modified on disk)
+        12  alice  INTEGRITY_FAIL     FAIL    8949d47b.. AES-GCM authentication failed (file modified on disk)
+        13  alice  INTEGRITY_FAIL     FAIL    8949d47b.. AES-GCM authentication failed (file modified on disk)
   [PASS] INTEGRITY_FAIL was logged for this document
 
 --- RECOVERY: restore the file from a backup copy ----------------------------
-       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+       alice  GET  /documents/8949d47b-6563-4098-8120-8b1c92848eeb/download
               -> HTTP 200 OK
   [PASS] after restoring the backup the document verifies and downloads again
 

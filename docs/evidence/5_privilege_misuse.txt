@@ -7,7 +7,7 @@ Target : temporary local copy of the app, FAKE seeded data only
 Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 --- BEFORE: bob is a viewer --------------------------------------------------
-       bob    GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd
+       bob    GET  /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762
               -> HTTP 200 OK
   [PASS] bob can read the document (HTTP 200)
   [PASS] the page shows bob no delete or share form (but hiding is not security)
@@ -15,31 +15,31 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 --- ATTACK a): viewer sends owner-only requests directly ---------------------
 
 [STEP] bob tries to delete the document
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/delete
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/delete
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to share it with carol
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/share
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/share
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to make himself an editor
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/share
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/share
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to revoke the owner
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/revoke
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/revoke
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to rotate the key
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/rotate
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/rotate
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to create a share link
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/link
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/link
               -> HTTP 403 FORBIDDEN
 
 [STEP] bob tries to replace the content
-       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/edit
+       bob    POST /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/edit
               -> HTTP 403 FORBIDDEN
 
 --- ATTACK b): normal user in the admin area ---------------------------------
@@ -53,9 +53,9 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
               -> HTTP 403 FORBIDDEN
 
 --- ATTACK c): the admin tries to read a user's document ---------------------
-       admin  GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd
+       admin  GET  /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762
               -> HTTP 404 NOT FOUND
-       admin  GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/download
+       admin  GET  /documents/0c2b28fb-15c0-41de-8e26-dd530d8e9762/download
               -> HTTP 404 NOT FOUND
 
 --- AFTER: expected vs actual ------------------------------------------------
@@ -68,19 +68,19 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 [STEP] audit log rows written by the attacks
         id  user   action             result  document   details
-        12  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=delete; role=viewer is not allowed
-        14  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
-        16  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
-        18  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=revoke; role=viewer is not allowed
-        20  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=revoke; role=viewer is not allowed
-        22  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
-        24  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=edit; role=viewer is not allowed
+        12  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=delete; role=viewer is not allowed
+        14  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=share; role=viewer is not allowed
+        16  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=share; role=viewer is not allowed
+        18  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=revoke; role=viewer is not allowed
+        20  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=revoke; role=viewer is not allowed
+        22  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=share; role=viewer is not allowed
+        24  bob    PERMISSION_DENIED  DENIED  0c2b28fb.. action=edit; role=viewer is not allowed
         26  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
         27  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
         28  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
         29  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
-        31  admin  PERMISSION_DENIED  DENIED  b213fb81.. action=read; no access to document
-        32  admin  PERMISSION_DENIED  DENIED  b213fb81.. action=read; no access to document
+        31  admin  PERMISSION_DENIED  DENIED  0c2b28fb.. action=read; no access to document
+        32  admin  PERMISSION_DENIED  DENIED  0c2b28fb.. action=read; no access to document
   [PASS] every denied request was logged (7 + 4 + 2 = 13 rows)
 
 --- Limitation (stated in the report) ----------------------------------------

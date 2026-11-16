@@ -10,9 +10,9 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
        copied storage/ and app.db into the attacker's folder
 
 [STEP] 1. what is inside storage/ ?
-       56f72c94-014b-4997-9843-13b2d753730f.bin    194 bytes  starts: 555a5f591c00bb460e7a4eabf83aaeaf1792c0fe42ed314c
-       8031ef12-f141-447d-adc6-109b9baf295c.bin    202 bytes  starts: 84fc8ff44bc8aaee5af974e0db12dc3123d6b5d78ae6652b
-       c7a5240b-0770-4bfc-bfce-911dc292949c.bin    720 bytes  starts: cc7e53b2d664f7abf4115bfed544988782c2a9a7666cab27
+       0b3aa29b-5292-4207-a9e7-5538642bda4e.bin    194 bytes  starts: 00be28b9ab46b6c2fae56496dd9c2f4109be7b3e2ae5c39f
+       328b3e78-a497-4c65-a2ec-a247fcbe8558.bin    202 bytes  starts: f9f05effbb09f68a5e8c32236614658f44d75329b5fe3bf9
+       cd22757f-776c-4cb2-83d8-67821b4cb743.bin    720 bytes  starts: 7a0dc2b0cd0bba9cad12a8d53d21578ec4a66a8603713f92
 
 [STEP] 2. search every stolen byte for known plaintext
        not found  document text 'FAKE TEST DATA'
@@ -23,28 +23,28 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
        not found  the password 'Test@12345'
 
 [STEP] 3. table users - what the attacker learns about accounts
-       alice  user  hash=$argon2id$v=19$m=65536,t=3,p=2$hEvgpXHZ8mweX...
-                    wrapped private keys=77656619f4abe39a224ee16df7297fff7a47488d... (92 bytes)
-       bob    user  hash=$argon2id$v=19$m=65536,t=3,p=2$sg/OUAjKULuhD...
-                    wrapped private keys=fa3c735a8cdeb3ee1d985bea45cc24197122bf4b... (92 bytes)
-       carol  user  hash=$argon2id$v=19$m=65536,t=3,p=2$s118ywvlu68++...
-                    wrapped private keys=d8449d7ed59a7e6b532d31b16bed1d06efea5298... (92 bytes)
-       admin  admin hash=$argon2id$v=19$m=65536,t=3,p=2$mXaggVRraBaOO...
-                    wrapped private keys=0275fdc85d35c295db627e5fc78a9b4312cbb17b... (92 bytes)
+       alice  user  hash=$argon2id$v=19$m=65536,t=3,p=2$1SJFHDWLPfZG+...
+                    wrapped private keys=3373450c2a4741d02eb0a41a0889e138af95858d... (92 bytes)
+       bob    user  hash=$argon2id$v=19$m=65536,t=3,p=2$4kmSDSjmfdjcW...
+                    wrapped private keys=89012113807a6a44bfb8e066f28fdb22221e5f59... (92 bytes)
+       carol  user  hash=$argon2id$v=19$m=65536,t=3,p=2$YR43rUyTR3MmU...
+                    wrapped private keys=aa399aba8e0529f51f0b95295cbd07d8423d687b... (92 bytes)
+       admin  admin hash=$argon2id$v=19$m=65536,t=3,p=2$/ZrCzrOgD3WgO...
+                    wrapped private keys=b541c6ebd092070e94c4af3c820accf8c74567cc... (92 bytes)
 
 [STEP] 4. table documents - metadata
-       id=46e96840.. owner=user#1 size=166 mime=text/plain
-           created=2026-11-16 09:15:18 sha256=1563cf7b3fcbd786.. enc_filename=4a4838d18049232e8985b22155c53226..
-       id=27f787a6.. owner=user#1 size=174 mime=text/plain
-           created=2026-11-16 09:15:18 sha256=7eb1fc893751ea2c.. enc_filename=5023dc8b07527899d52e9bbe3959380c..
-       id=4abb837a.. owner=user#1 size=692 mime=application/pdf
-           created=2026-11-16 09:15:18 sha256=a5a3b057e739f952.. enc_filename=eaf720d06d401930dfdb654650d4448a..
+       id=04f23784.. owner=user#1 size=166 mime=text/plain
+           created=2026-11-16 09:24:25 sha256=1563cf7b3fcbd786.. enc_filename=d72bd1de723b17e56db83ea72011846c..
+       id=a2346972.. owner=user#1 size=174 mime=text/plain
+           created=2026-11-16 09:24:25 sha256=7eb1fc893751ea2c.. enc_filename=f3dff771a93c2363b605d762ec2a0937..
+       id=5730922c.. owner=user#1 size=692 mime=application/pdf
+           created=2026-11-16 09:24:25 sha256=a5a3b057e739f952.. enc_filename=cf3debe2efa0ed79eecd72891130bf94..
 
 [STEP] 5. table wrapped_keys - the document keys
-       doc=46e96840.. user#1 wrapped_dek=e66c6c6f540fe28d7943253fefe43f7da1aeb236c6e1932e.. (92 bytes)
-       doc=27f787a6.. user#1 wrapped_dek=3d685bf282ce09b90740438f08ca7aa2c7c54760d6aad92c.. (92 bytes)
-       doc=4abb837a.. user#1 wrapped_dek=a0884da8e0f6e34741c77934f9649ee93be9a8eb00f067d7.. (92 bytes)
-       doc=46e96840.. user#2 wrapped_dek=5959f8504846f0851bb8ccc9552b8725d338b63affb2a32c.. (92 bytes)
+       doc=04f23784.. user#1 wrapped_dek=81215f0c0ccfd5d3c0f10526d6ba5bab90fd4f45e3cde6fa.. (92 bytes)
+       doc=a2346972.. user#1 wrapped_dek=ea5bb2fb61b546e2d6af6e38bd3c5905b8ddf868ef583bc1.. (92 bytes)
+       doc=5730922c.. user#1 wrapped_dek=62105421adff5929230ad8ecf82a4277c1e414b25c53d2b4.. (92 bytes)
+       doc=04f23784.. user#2 wrapped_dek=23914940ab4e71d626309262225cb607ccf1c6ace8e2e711.. (92 bytes)
 
 [STEP] 6. try to decrypt a stolen blob with 1000 random AES-256 keys
        successful decryptions: 0 of 1000 (the key space is 2^256)

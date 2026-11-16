@@ -7,26 +7,26 @@ Target : temporary local copy of the app, FAKE seeded data only
 Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 --- BEFORE: bob's legitimate request -----------------------------------------
-       bob    GET  /documents/71803c53-0332-4c73-b01b-1d738132bdba
+       bob    GET  /documents/1398b90d-8579-4e85-b9fd-148d1c575be4
               -> HTTP 200 OK
   [PASS] bob may read the document that was shared with him (HTTP 200)
 
 --- ATTACK: same session, document id swapped --------------------------------
 
 [STEP] bob swaps the id -> alice's salary sheet
-       bob    GET  /documents/edf36e1c-9357-493c-bca2-eaf35adf5475
+       bob    GET  /documents/2a6bb79c-e457-4479-b241-0019a2d88526
               -> HTTP 404 NOT FOUND
 
 [STEP] bob swaps the id -> alice's salary sheet (download)
-       bob    GET  /documents/edf36e1c-9357-493c-bca2-eaf35adf5475/download
+       bob    GET  /documents/2a6bb79c-e457-4479-b241-0019a2d88526/download
               -> HTTP 404 NOT FOUND
 
 [STEP] bob swaps the id -> alice's board report (download)
-       bob    GET  /documents/d247e998-6d6b-414c-aeb6-68f4e6630808/download
+       bob    GET  /documents/0cc89749-63b5-40ef-9de2-94841fab0bc2/download
               -> HTTP 404 NOT FOUND
 
 [STEP] bob swaps the id -> a random UUID that does not exist
-       bob    GET  /documents/e1869d7c-9bc4-4158-b248-414cdbf25593
+       bob    GET  /documents/e957a2a7-f7c8-408f-9315-af2887d6002b
               -> HTTP 404 NOT FOUND
 
 [STEP] bob swaps the id -> not a UUID at all
@@ -34,7 +34,7 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
               -> HTTP 404 NOT FOUND
 
 [STEP] bob swaps the id inside a POST (delete alice's salary sheet)
-       bob    POST /documents/edf36e1c-9357-493c-bca2-eaf35adf5475/delete
+       bob    POST /documents/2a6bb79c-e457-4479-b241-0019a2d88526/delete
               -> HTTP 404 NOT FOUND
 
 --- AFTER: expected vs actual ------------------------------------------------
@@ -45,12 +45,12 @@ Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
 
 [STEP] audit log rows written by the attack
         id  user   action             result  document   details
-        11  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=read; no access to document
-        12  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=read; no access to document
-        13  bob    PERMISSION_DENIED  DENIED  d247e998.. action=read; no access to document
-        14  bob    PERMISSION_DENIED  DENIED  e1869d7c.. action=read; no access to document
+        11  bob    PERMISSION_DENIED  DENIED  2a6bb79c.. action=read; no access to document
+        12  bob    PERMISSION_DENIED  DENIED  2a6bb79c.. action=read; no access to document
+        13  bob    PERMISSION_DENIED  DENIED  0cc89749.. action=read; no access to document
+        14  bob    PERMISSION_DENIED  DENIED  e957a2a7.. action=read; no access to document
         15  bob    PERMISSION_DENIED  DENIED  1..        action=read; no access to document
-        17  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=delete; no access to document
+        17  bob    PERMISSION_DENIED  DENIED  2a6bb79c.. action=delete; no access to document
   [PASS] 6 PERMISSION_DENIED rows were logged for bob
 
 --- Limitation (stated in the report) ----------------------------------------
