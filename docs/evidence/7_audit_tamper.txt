@@ -1,0 +1,68 @@
+==============================================================================
+ATTACK DEMO #7: Audit log tampering
+==============================================================================
+Threat : Insider with database access edits or deletes audit rows to hide actions
+Asset  : Integrity of the audit trail (accountability)
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: the chain is intact ----------------------------------------------
+        id  user  action             result  prev_hash      entry_hash
+         8     1  SHARE              OK      00f6c0d323ea..  8d796aec9c81..
+         9     3  LOGIN_OK           OK      8d796aec9c81..  74d28cd041e2..
+        10     3  PERMISSION_DENIED  DENIED  74d28cd041e2..  66c5a8001631..
+        11     3  PERMISSION_DENIED  DENIED  66c5a8001631..  42ead2f38010..
+       verify_chain(): ok=True, rows checked=11
+       chain head: 42ead2f38010c48ea39e1262be346fc623275a507bcdc3e38edb0c91a5483cba
+  [PASS] verify_chain() reports OK
+
+--- ATTACK 1: edit a row through SQL -----------------------------------------
+
+[STEP] UPDATE audit_log SET result='OK', action='VIEW' WHERE id=10
+       database refused: audit_log is append-only
+  [PASS] first defence: the append-only trigger blocks the UPDATE
+
+[STEP] the attacker has file access, so they drop the triggers and try again
+        id  user  action             result  prev_hash      entry_hash
+         9     3  LOGIN_OK           OK      8d796aec9c81..  74d28cd041e2..
+        10     3  VIEW               OK      74d28cd041e2..  66c5a8001631..
+        11     3  PERMISSION_DENIED  DENIED  66c5a8001631..  42ead2f38010..
+       verify_chain(): ok=False, first broken row=10
+       reason: content changed: this row was edited after it was written
+  [PASS] second defence: the hash chain flags row 10 as edited
+
+[STEP] the admin presses 'Verify audit integrity' in the web interface
+       admin  POST /admin/audit/verify
+              -> HTTP 200 OK
+  [PASS] the admin page shows 'Chain BROKEN at row'
+
+--- ATTACK 2: delete a row instead -------------------------------------------
+
+[STEP] the attacker first puts the edited row back exactly as it was
+       verify_chain(): ok=True  (original values -> original HMAC matches)
+
+[STEP] DELETE FROM audit_log WHERE id=10
+        id  user  action             result  prev_hash      entry_hash
+         9     3  LOGIN_OK           OK      8d796aec9c81..  74d28cd041e2..
+        11     3  PERMISSION_DENIED  DENIED  66c5a8001631..  42ead2f38010..
+       verify_chain(): ok=False, first broken row=11
+       reason: link broken: a row before this one was deleted, inserted or reordered
+  [PASS] the chain breaks at row 11, the row after the deleted one
+
+--- AFTER: summary -----------------------------------------------------------
+  [PASS] an edited row is detected
+  [PASS] a deleted row is detected
+
+--- Limitation (stated in the report) ----------------------------------------
+  1. An attacker who has BOTH the database and AUDIT_KEY (.env) can recompute
+  every HMAC and build a valid forged chain.
+  2. Deleting only the NEWEST rows leaves a shorter chain that still verifies.
+  Mitigation for both: copy the chain head hash (shown after each verification)
+  to a place the attacker cannot change, e.g. an off-site log or a printed
+  record. A stored head that no longer matches reveals the forgery.
+  The log gives accountability, not non-repudiation: entries are authenticated
+  by a server key, not signed by the user who acted.
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================

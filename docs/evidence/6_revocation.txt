@@ -1,0 +1,70 @@
+==============================================================================
+ATTACK DEMO #6: Access after revocation
+==============================================================================
+Threat : A user whose access was removed keeps using old sessions, links or keys
+Asset  : alice's document 'project_plan_FAKE.txt' after bob is revoked
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: bob has access ---------------------------------------------------
+       alice creates a share link: /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg4LTRkNmI...
+       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+              -> HTTP 200 OK
+       bob    GET  /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg...
+              -> HTTP 302 FOUND
+       bob downloads the file while allowed (166 bytes kept by bob)
+       bob also saves the document's DEK (possible only for a malicious client)
+       database rows for bob: ACL=1, wrapped DEK=1
+  [PASS] before revocation bob can open the page and the link
+
+--- REVOCATION: alice revokes bob with 'hard revoke' -------------------------
+       alice  POST /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab/revoke
+              -> HTTP 302 FOUND
+        id  user   action             result  document   details
+        17  alice  REVOKE             OK      3a6052e1.. user#2; hard revoke (DEK rotated, 1 keys re-wrapped)
+
+--- ATTACK: bob tries to keep his access -------------------------------------
+
+[STEP] 1. bob refreshes the page in his old, still logged-in session
+       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+              -> HTTP 404 NOT FOUND
+       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab/download
+              -> HTTP 404 NOT FOUND
+
+[STEP] 2. bob opens the old share link
+       bob    GET  /s/eyJkb2MiOiIzYTYwNTJlMS05Nzg...
+              -> HTTP 404 NOT FOUND
+
+[STEP] 3. bob logs in again from a new browser
+       bob    GET  /documents/3a6052e1-9788-4d6b-9adb-0c9ed9099eab
+              -> HTTP 404 NOT FOUND
+
+[STEP] 4. bob uses the DEK he saved to decrypt the file now in storage/
+       decryption with the saved DEK: failed - AES-GCM authentication failed (file modified on disk)
+
+--- AFTER: expected vs actual ------------------------------------------------
+  [PASS] old session: page and download denied with HTTP 404
+  [PASS] old share link denied with HTTP 404
+  [PASS] new login denied with HTTP 404
+  [PASS] bob's ACL row and wrapped DEK are deleted from the database
+  [PASS] the DEK bob saved no longer decrypts the stored file (key was rotated)
+  [PASS] alice still opens the document, and it verifies
+  [PASS] the document no longer appears on bob's dashboard
+
+[STEP] audit log rows written by bob's attempts
+        id  user   action             result  document   details
+        18  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
+        19  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
+        20  bob    PERMISSION_DENIED  DENIED  3a6052e1.. share link used without access to the document
+        22  bob    PERMISSION_DENIED  DENIED  3a6052e1.. action=read; no access to document
+
+--- Limitation (stated in the report) ----------------------------------------
+  Revocation only works forwards. The copy bob downloaded while he had access
+  (166 bytes) stays with bob, and nothing can recall it. A soft revoke
+  (without key rotation) deletes bob's wrapped key but leaves the file under
+  the old DEK, so a saved DEK plus a later storage leak would still open it;
+  hard revoke closes that gap at the cost of re-encrypting the file.
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================

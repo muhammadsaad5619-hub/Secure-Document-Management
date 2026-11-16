@@ -1,0 +1,66 @@
+==============================================================================
+ATTACK DEMO #2: Identifier manipulation (IDOR)
+==============================================================================
+Threat : An authorised user swaps the document id in the URL to reach other files
+Asset  : alice's private documents (salary sheet, board report)
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: bob's legitimate request -----------------------------------------
+       bob    GET  /documents/71803c53-0332-4c73-b01b-1d738132bdba
+              -> HTTP 200 OK
+  [PASS] bob may read the document that was shared with him (HTTP 200)
+
+--- ATTACK: same session, document id swapped --------------------------------
+
+[STEP] bob swaps the id -> alice's salary sheet
+       bob    GET  /documents/edf36e1c-9357-493c-bca2-eaf35adf5475
+              -> HTTP 404 NOT FOUND
+
+[STEP] bob swaps the id -> alice's salary sheet (download)
+       bob    GET  /documents/edf36e1c-9357-493c-bca2-eaf35adf5475/download
+              -> HTTP 404 NOT FOUND
+
+[STEP] bob swaps the id -> alice's board report (download)
+       bob    GET  /documents/d247e998-6d6b-414c-aeb6-68f4e6630808/download
+              -> HTTP 404 NOT FOUND
+
+[STEP] bob swaps the id -> a random UUID that does not exist
+       bob    GET  /documents/e1869d7c-9bc4-4158-b248-414cdbf25593
+              -> HTTP 404 NOT FOUND
+
+[STEP] bob swaps the id -> not a UUID at all
+       bob    GET  /documents/1
+              -> HTTP 404 NOT FOUND
+
+[STEP] bob swaps the id inside a POST (delete alice's salary sheet)
+       bob    POST /documents/edf36e1c-9357-493c-bca2-eaf35adf5475/delete
+              -> HTTP 404 NOT FOUND
+
+--- AFTER: expected vs actual ------------------------------------------------
+  [PASS] every swapped GET is denied with HTTP 404
+  [PASS] the swapped POST is denied with HTTP 404
+  [PASS] an existing document and a non-existent id give the same status (ids cannot be probed)
+  [PASS] alice's salary sheet still exists and verifies
+
+[STEP] audit log rows written by the attack
+        id  user   action             result  document   details
+        11  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=read; no access to document
+        12  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=read; no access to document
+        13  bob    PERMISSION_DENIED  DENIED  d247e998.. action=read; no access to document
+        14  bob    PERMISSION_DENIED  DENIED  e1869d7c.. action=read; no access to document
+        15  bob    PERMISSION_DENIED  DENIED  1..        action=read; no access to document
+        17  bob    PERMISSION_DENIED  DENIED  edf36e1c.. action=delete; no access to document
+  [PASS] 6 PERMISSION_DENIED rows were logged for bob
+
+--- Limitation (stated in the report) ----------------------------------------
+  Document ids are random UUIDs, which makes them hard to guess, but that is
+  NOT the protection: ids leak through browser history, logs and shared links.
+  The protection is the server-side ACL lookup done for every request. The
+  project plan expected 403 here; we return 404 for "no access at all" so the
+  response does not confirm that the id exists. 403 is used when a user has
+  some access but not enough (see demo #5).
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================

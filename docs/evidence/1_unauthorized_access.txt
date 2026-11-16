@@ -1,0 +1,50 @@
+==============================================================================
+ATTACK DEMO #1: Unauthorized access to a document
+==============================================================================
+Threat : A logged-in user opens a document that was never shared with them
+Asset  : Confidentiality of alice's document 'salary_sheet_FAKE.txt'
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: the owner can open the document ----------------------------------
+       alice  GET  /documents/12c99f17-4106-4850-83ca-6f2fba2bb7a1
+              -> HTTP 200 OK
+  [PASS] alice (owner) gets HTTP 200
+
+--- ATTACK: carol requests the same URL --------------------------------------
+
+[STEP] carol opens the document page
+       carol  GET  /documents/12c99f17-4106-4850-83ca-6f2fba2bb7a1
+              -> HTTP 404 NOT FOUND
+
+[STEP] carol requests the download URL directly
+       carol  GET  /documents/12c99f17-4106-4850-83ca-6f2fba2bb7a1/download
+              -> HTTP 404 NOT FOUND
+
+[STEP] a visitor who is not logged in requests the document
+       (anonymous) GET  /documents/12c99f17-4106-4850-83ca-6f2fba2bb7a1
+              -> HTTP 302 FOUND
+       redirected to: /login?next=%2Fdocuments%2F12c99f17-4106-4850-83ca-6f2fba2bb7a1
+
+--- AFTER: expected vs actual ------------------------------------------------
+  [PASS] carol's page request is denied with HTTP 404
+  [PASS] carol's download request is denied with HTTP 404
+  [PASS] the response contains no document content
+  [PASS] the anonymous visitor is redirected to /login
+
+[STEP] audit log rows written by the attack
+        id  user   action             result  document   details
+        12  carol  PERMISSION_DENIED  DENIED  12c99f17.. action=read; no access to document
+        13  carol  PERMISSION_DENIED  DENIED  12c99f17.. action=read; no access to document
+  [PASS] 2 PERMISSION_DENIED rows name carol and the document
+
+--- Limitation (stated in the report) ----------------------------------------
+  The check lives in the @authorize decorator. It protects a route only if the
+  route is decorated, so a new document route added without @authorize would be
+  unprotected. Mitigation: tests/test_access_control.py requests every route
+  as a user without access. 404 (not 403) is returned so an attacker cannot
+  tell whether a document id exists.
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================

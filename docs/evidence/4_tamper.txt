@@ -1,0 +1,56 @@
+==============================================================================
+ATTACK DEMO #4: Document modification on disk
+==============================================================================
+Threat : Attacker with file-system access changes bytes of a stored document
+Asset  : Integrity of alice's document 'salary_sheet_FAKE.txt'
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: untouched file ---------------------------------------------------
+       file   : storage/7c57565a-f1c7-4490-9cf4-228573184027.bin (202 bytes)
+       sha256 : 0737c9625243037b18089b5054391e40f0cdf82f71103bf28857a824ae3b8325
+       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+              -> HTTP 200 OK
+  [PASS] page shows 'Integrity verified'
+  [PASS] download succeeds (HTTP 200)
+
+--- ATTACK: flip ONE bit in the middle of the encrypted file -----------------
+       byte 101: 0xad -> 0xac
+       sha256 : 264c45cc5db0fd9c3744caefd1592e5942278dc7882917b6d5790cd2129be981
+
+[STEP] alice opens the document page
+       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281
+              -> HTTP 200 OK
+
+[STEP] alice tries to download it
+       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+              -> HTTP 409 CONFLICT
+
+--- AFTER: expected vs actual ------------------------------------------------
+  [PASS] page shows 'TAMPERED' and not 'Integrity verified'
+  [PASS] download is refused with HTTP 409
+  [PASS] no document content is returned
+
+[STEP] audit log rows written
+        id  user   action             result  document   details
+        12  alice  INTEGRITY_FAIL     FAIL    e0b9cf64.. AES-GCM authentication failed (file modified on disk)
+        13  alice  INTEGRITY_FAIL     FAIL    e0b9cf64.. AES-GCM authentication failed (file modified on disk)
+  [PASS] INTEGRITY_FAIL was logged for this document
+
+--- RECOVERY: restore the file from a backup copy ----------------------------
+       alice  GET  /documents/e0b9cf64-7680-4f9b-9910-bb1cedf7f281/download
+              -> HTTP 200 OK
+  [PASS] after restoring the backup the document verifies and downloads again
+
+--- Limitation (stated in the report) ----------------------------------------
+  The system DETECTS modification but cannot REPAIR it: without a backup the
+  document is lost (an attacker with write access can always destroy data, so
+  availability needs backups). Detection covers the encrypted file (AES-GCM
+  tag) and the recorded hash and signer (SHA-256 + Ed25519). An attacker who
+  can write to the database AND holds a valid account could replace a whole
+  document with one signed by their own key; the signer's name shown on the
+  page would then be theirs, not the owner's.
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================

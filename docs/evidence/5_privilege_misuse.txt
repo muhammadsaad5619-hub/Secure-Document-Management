@@ -1,0 +1,95 @@
+==============================================================================
+ATTACK DEMO #5: Privilege misuse / privilege escalation
+==============================================================================
+Threat : A user performs actions above their role by sending requests directly
+Asset  : alice's shared document, its ACL, and the admin functions
+Target : temporary local copy of the app, FAKE seeded data only
+Users  : alice (owner), bob (viewer of 1 document), carol (no access), admin
+
+--- BEFORE: bob is a viewer --------------------------------------------------
+       bob    GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd
+              -> HTTP 200 OK
+  [PASS] bob can read the document (HTTP 200)
+  [PASS] the page shows bob no delete or share form (but hiding is not security)
+
+--- ATTACK a): viewer sends owner-only requests directly ---------------------
+
+[STEP] bob tries to delete the document
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/delete
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to share it with carol
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/share
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to make himself an editor
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/share
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to revoke the owner
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/revoke
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to rotate the key
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/rotate
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to create a share link
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/link
+              -> HTTP 403 FORBIDDEN
+
+[STEP] bob tries to replace the content
+       bob    POST /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/edit
+              -> HTTP 403 FORBIDDEN
+
+--- ATTACK b): normal user in the admin area ---------------------------------
+       carol  GET  /admin/
+              -> HTTP 403 FORBIDDEN
+       carol  GET  /admin/audit
+              -> HTTP 403 FORBIDDEN
+       carol  GET  /admin/audit/verify
+              -> HTTP 403 FORBIDDEN
+       carol  POST /admin/users/1/lock
+              -> HTTP 403 FORBIDDEN
+
+--- ATTACK c): the admin tries to read a user's document ---------------------
+       admin  GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd
+              -> HTTP 404 NOT FOUND
+       admin  GET  /documents/b213fb81-6581-4d52-9e43-b24d7410c6dd/download
+              -> HTTP 404 NOT FOUND
+
+--- AFTER: expected vs actual ------------------------------------------------
+  [PASS] all 7 owner-only requests by the viewer are denied with HTTP 403
+  [PASS] all 4 admin requests by a normal user are denied with HTTP 403
+  [PASS] the admin cannot open or download the document (HTTP 404)
+  [PASS] the document still exists, verifies, and has its original content
+  [PASS] carol still has no access, bob is still only a viewer
+  [PASS] alice's account was not locked
+
+[STEP] audit log rows written by the attacks
+        id  user   action             result  document   details
+        12  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=delete; role=viewer is not allowed
+        14  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
+        16  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
+        18  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=revoke; role=viewer is not allowed
+        20  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=revoke; role=viewer is not allowed
+        22  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=share; role=viewer is not allowed
+        24  bob    PERMISSION_DENIED  DENIED  b213fb81.. action=edit; role=viewer is not allowed
+        26  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
+        27  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
+        28  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
+        29  carol  PERMISSION_DENIED  DENIED  -          admin area requested by non-admin
+        31  admin  PERMISSION_DENIED  DENIED  b213fb81.. action=read; no access to document
+        32  admin  PERMISSION_DENIED  DENIED  b213fb81.. action=read; no access to document
+  [PASS] every denied request was logged (7 + 4 + 2 = 13 rows)
+
+--- Limitation (stated in the report) ----------------------------------------
+  The admin is still powerful by POLICY: an admin can lock any account (denial
+  of service to that user) and reads all audit metadata. The admin cannot read
+  documents because no DEK is wrapped for the admin's key. A malicious admin
+  with access to the server itself (code, memory) is outside what the web
+  application can prevent; that needs separation of duties and host hardening.
+
+==============================================================================
+RESULT: ATTACK FAILED - the system defended as designed
+==============================================================================
