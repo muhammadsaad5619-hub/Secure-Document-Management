@@ -1,6 +1,6 @@
 """
-app/models.py  --  [Member B: Auth & Access Control] (tables)
-                   [Member A] Document columns, [Member C] AuditLog
+app/models.py  --  [Member B: Auth, UI & Integration] (tables)
+                   [Member A] Document columns and AuditLog
 
 Database design rule: the database holds METADATA and WRAPPED (encrypted)
 keys only. It never holds a plaintext document, a plaintext filename, a

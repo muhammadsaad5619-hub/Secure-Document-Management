@@ -31,7 +31,7 @@ storage, access control and the audit chain. All 81 pass.
 | 4 | Document modification | Member A | Detected, not served | TAMPERED; download 409; `INTEGRITY_FAIL` | Pass |
 | 5 | Privilege misuse | Member B | Denied and logged | 403 on 11 requests, 404 for admin; 13 rows | Pass |
 | 6 | Access after revocation | Member B | All old paths fail | 404 for session, link and new login; old key useless | Pass |
-| 7 | Audit tampering | Member C | First broken row reported | Edit flagged at the edited row; delete flagged at the next row | Pass |
+| 7 | Audit tampering | Member A | First broken row reported | Edit flagged at the edited row; delete flagged at the next row | Pass |
 
 ## Scenario 1: Unauthorized access
 

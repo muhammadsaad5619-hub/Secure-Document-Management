@@ -1,5 +1,5 @@
 """
-tests/conftest.py  --  shared pytest fixtures  [Member C: Integration]
+tests/conftest.py  --  shared pytest fixtures  [Member B: Auth, UI & Integration]
 
 Every test runs against a TEMPORARY database and storage folder, never the
 real app.db / storage/. The seeded world (alice, bob, carol, admin + 3

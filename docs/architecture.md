@@ -1,7 +1,7 @@
 # System Architecture
 
 The Secure Document Management System is a single Flask web application. It
-has three security layers, each owned by one team member, placed between the
+has three security layers, owned by the two team members, placed between the
 browser and the two places where data rests (the database and the storage
 folder).
 
@@ -9,17 +9,17 @@ folder).
 
 | Component | File(s) | Owner | Responsibility |
 |---|---|---|---|
-| Browser | Jinja2 templates, Bootstrap 5 | Member C | Displays pages. Holds only a signed session cookie. It is not trusted. |
-| Route handlers | `app/routes/*.py` | A, B, C | Receive requests, call the layers below, and render pages. |
-| Session guard | `app/__init__.py` | Member C | Before every request: is the session still live (idle timeout, lock)? |
+| Browser | Jinja2 templates, Bootstrap 5 | Member B | Displays pages. Holds only a signed session cookie. It is not trusted. |
+| Route handlers | `app/routes/*.py` | A, B | Receive requests, call the layers below, and render pages. |
+| Session guard | `app/__init__.py` | Member B | Before every request: is the session still live (idle timeout, lock)? |
 | Authorisation | `app/authz.py` | Member B | `@authorize(action)`: ACL lookup, deny by default, logs denials. |
 | Key store | `app/keystore.py` | Member B | Unwrapped private keys in server memory, keyed by session id. |
 | Cryptography | `app/crypto.py` | Member A | Every cryptographic operation (AES-GCM, X25519, Ed25519, Argon2id). |
 | Storage service | `app/storage.py` | Member A | Encrypt, store, open, verify, share, revoke and delete documents. |
-| Audit log | `app/audit.py` | Member C | HMAC hash-chained, append-only event log and its verification. |
+| Audit log | `app/audit.py` | Member A | HMAC hash-chained, append-only event log and its verification. |
 | Database | SQLite, `app/models.py` | Member B | Metadata, ACL, wrapped keys, password hashes, audit rows. |
 | Blob storage | `storage/<uuid>.bin` | Member A | Encrypted documents only: `nonce | ciphertext | tag`. |
-| Secrets | `.env` | Member C | `SECRET_KEY` (cookies, CSRF, links) and `AUDIT_KEY` (audit HMAC). |
+| Secrets | `.env` | Member B | `SECRET_KEY` (cookies, CSRF, links) and `AUDIT_KEY` (audit HMAC). |
 
 ## Component and data-flow diagram
 

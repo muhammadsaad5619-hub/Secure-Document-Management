@@ -133,7 +133,7 @@ based access, token integrity (HMAC), time-limited credentials.
 revoke does not protect against a DEK saved earlier. Hard revoke costs one
 re-encryption. Evidence: attack demo #6.
 
-## DDR-5: Audit logging (Member C)
+## DDR-5: Audit logging (Member A)
 
 **Problem.** Record security events so that misuse can be investigated, and
 make changes to the record detectable.

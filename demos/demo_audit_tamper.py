@@ -1,5 +1,5 @@
 """
-Attack demo #7 - Audit log tampering             [Member C: Audit, UI, Integration]
+Attack demo #7 - Audit log tampering             [Member A: Crypto, Storage & Audit]
 
 An insider with direct access to the database file (sqlite3) tries to hide
 what happened: first by EDITING an audit row, then by DELETING one.

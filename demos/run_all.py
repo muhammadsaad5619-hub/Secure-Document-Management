@@ -1,5 +1,5 @@
 """
-demos/run_all.py  --  run the 7 attack demos one after another  [Member C]
+demos/run_all.py  --  run the 7 attack demos one after another  [Member B]
 
     python demos/run_all.py
 

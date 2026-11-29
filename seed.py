@@ -1,5 +1,5 @@
 """
-seed.py  --  [Member C: Integration]
+seed.py  --  [Member B: Auth, UI & Integration]
 
 Create the test accounts and sample documents used by the attack demos.
 

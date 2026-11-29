@@ -172,7 +172,7 @@ their own secrets, and how is access taken back?
   their safety comes from the login and ACL requirement.
 - Owners can see whether a username exists when sharing.
 
-## 5. Auditing and accountability (Member C)
+## 5. Auditing and accountability (Member A)
 
 **Question.** Which events are recorded, and how can the system show that the
 record has not been changed afterwards?

@@ -1,5 +1,5 @@
 """
-run.py  --  [Member C: Integration]
+run.py  --  [Member B: Auth, UI & Integration]
 
 Start the application:   python run.py   ->  http://127.0.0.1:5000
 

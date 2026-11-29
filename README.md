@@ -133,7 +133,7 @@ python demos/run_all.py
 | 4 | `demos/demo_tamper.py` | a byte is flipped in a stored file | Member A |
 | 5 | `demos/demo_privilege_misuse.py` | viewer sends owner requests; user opens `/admin` | Member B |
 | 6 | `demos/demo_revocation.py` | bob retries after being revoked | Member B |
-| 7 | `demos/demo_audit_tamper.py` | an audit row is edited, then deleted | Member C |
+| 7 | `demos/demo_audit_tamper.py` | an audit row is edited, then deleted | Member A |
 
 Manual steps for demo 2 with Burp Suite or browser DevTools:
 [docs/burp_steps.md](docs/burp_steps.md).
@@ -151,19 +151,19 @@ Edit the `MEMBERS` list at the top of `make_report.py` first.
 
 ```
 app/
-  __init__.py        app factory, session guard, security headers   [Member C]
-  config.py          settings, secrets from .env                    [Member C]
+  __init__.py        app factory, session guard, security headers   [Member B]
+  config.py          settings, secrets from .env                    [Member B]
   crypto.py          all cryptographic operations                   [Member A]
   storage.py         encrypted blobs, verify, share, revoke, rotate [Member A]
   models.py          database tables                                [Member B]
   keystore.py        private keys in server memory                  [Member B]
   authz.py           permission matrix, @authorize                  [Member B]
-  audit.py           HMAC hash chain, verify_chain                  [Member C]
+  audit.py           HMAC hash chain, verify_chain                  [Member A]
   routes/auth.py       register, login, 2FA, recovery               [Member B]
   routes/documents.py  upload, view, download, edit, delete         [Member A]
   routes/sharing.py    share, revoke, rotate, share links           [Member B]
-  routes/admin.py      users, audit viewer, verify                  [Member C]
-  templates/, static/  Bootstrap 5 pages (served locally)           [Member C]
+  routes/admin.py      users, audit viewer, verify                  [Member B]
+  templates/, static/  Bootstrap 5 pages (served locally)           [Member B]
 storage/             encrypted blobs only (git-ignored)
 tests/               pytest suite
 demos/               seven attack demos
@@ -177,9 +177,8 @@ make_report.py       builds the Word report
 
 | Member | Layer | Demos | Design decision records |
 |---|---|---|---|
-| Member A | Cryptography and storage | 3, 4 | DDR-1, DDR-2, DDR-6 |
-| Member B | Authentication and access control | 1, 2, 5, 6 | DDR-3, DDR-4 |
-| Member C | Audit, UI, integration and documentation | 7 | DDR-5 |
+| Member A | Cryptography, storage and audit | 3, 4, 7 | DDR-1, DDR-2, DDR-5, DDR-6 |
+| Member B | Authentication, access control, UI and integration | 1, 2, 5, 6 | DDR-3, DDR-4 |
 
 ## Known limitations
 

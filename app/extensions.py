@@ -1,5 +1,5 @@
 """
-app/extensions.py  --  [Member C: Integration]
+app/extensions.py  --  [Member B: Auth, UI & Integration]
 
 Flask extension objects are created here (not in app/__init__.py) so that
 route modules can import them without circular imports.

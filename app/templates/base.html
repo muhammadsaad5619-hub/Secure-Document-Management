@@ -1,4 +1,4 @@
-{# [Member C] Shared layout: navigation, flash messages, page content. #}
+{# [Member B] Shared layout: navigation, flash messages, page content. #}
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
-<body class="bg-body-tertiary">
-  <nav class="navbar navbar-expand-md bg-dark navbar-dark" aria-label="Main">
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark" aria-label="Main">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('documents.dashboard') }}">Secure DMS</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
@@ -69,9 +69,6 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="container pb-4 text-body-secondary small">
-    CS3002 Information Security project. Test data only.
-  </footer>
   <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
 </body>
 </html>

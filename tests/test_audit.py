@@ -1,5 +1,5 @@
 """
-tests/test_audit.py  --  [Member C: Audit, UI, Integration]
+tests/test_audit.py  --  [Member A: Crypto, Storage & Audit]
 
 The HMAC hash chain must detect edited, deleted and reordered rows, and the
 log must never contain secrets.

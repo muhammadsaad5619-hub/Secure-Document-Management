@@ -1,9 +1,8 @@
 """
-app/__init__.py  --  [Member C: Audit, UI, Integration]
+app/__init__.py  --  [Member B: Auth, UI & Integration]
 
-Application factory: builds the Flask app and wires the three security
-layers together (Member A crypto/storage, Member B auth/access control,
-Member C audit/UI).
+Application factory: builds the Flask app and wires the security layers
+together (Member A crypto/storage/audit, Member B auth/access control/UI).
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """
-docs/make_diagram.py  --  [Member C: Documentation]
+docs/make_diagram.py  --  [Member B: UI & Integration]
 
 Draws docs/architecture.png (the component and data-flow diagram) with
 Pillow, so the Word report has a real picture. The same diagram exists as

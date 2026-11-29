@@ -1,5 +1,5 @@
 """
-app/config.py  --  [Member C: Integration]
+app/config.py  --  [Member B: Auth, UI & Integration]
 
 All settings in one place. Secrets are read from the .env file (which is
 git-ignored) so that no real secret is ever committed to the repository.

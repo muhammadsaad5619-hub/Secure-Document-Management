@@ -1,5 +1,5 @@
 """
-demos/common.py  --  shared helpers for the 7 attack demos  [Member C]
+demos/common.py  --  shared helpers for the 7 attack demos  [Member B]
 
 SAFETY: every demo builds a THROW-AWAY copy of the application in a temporary
 folder, seeds it with the fake users (alice, bob, carol, admin) and attacks

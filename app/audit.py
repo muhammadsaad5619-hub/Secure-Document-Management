@@ -1,5 +1,5 @@
 """
-app/audit.py  --  [Member C: Audit, UI, Integration]
+app/audit.py  --  [Member A: Crypto, Storage & Audit]
 
 Tamper-evident audit log.
 

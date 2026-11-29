@@ -1,5 +1,5 @@
 """
-app/routes/admin.py  --  [Member C: Audit, UI, Integration]
+app/routes/admin.py  --  [Member B: Auth, UI & Integration]
 
 Admin panel: user list, lock/unlock, audit viewer and chain verification.
 
