@@ -19,3 +19,5 @@ __pycache__/
 
 # Build outputs
 IS_Project_Source.zip
+
+.env
